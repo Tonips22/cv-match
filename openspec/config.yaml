@@ -1,0 +1,21 @@
+schema: spec-driven
+
+# Contexto del proyecto: restricciones que guían a OpenSpec y al agente.
+context: |
+  Proyecto de aprendizaje de AI Engineering y pieza de portfolio.
+  Escribe todos los artefactos (proposal, specs, design, tasks) en español.
+  Stack: backend Python (FastAPI) en /backend, frontend React + Vite + TypeScript
+  + Tailwind en /frontend.
+  IA: Claude API con el SDK oficial de Python `anthropic`, modelo claude-opus-5-5.
+  Presupuesto de la API limitado a 5 EUR: cada llamada real a Claude cuesta dinero,
+  así que los tests automáticos usan un cliente simulado (mock) y nunca llaman a la API.
+  La clave ANTHROPIC_API_KEY solo existe en el backend (.env, nunca en git ni en el navegador).
+  No se guardan CVs ni datos personales: todo se procesa en memoria.
+  El desarrollador está aprendiendo: el código debe ser sencillo y estar comentado en español.
+  Plataforma de desarrollo: Windows.
+
+rules:
+  proposal:
+    - Indica siempre qué queda fuera de alcance
+  tasks:
+    - Tareas pequeñas (máximo ~1 hora cada una) y verificables
