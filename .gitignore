@@ -1,0 +1,20 @@
+# --- Secretos: NUNCA se suben a git ---
+.env
+.env.local
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+coverage/
+
+# --- Editores y sistema ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

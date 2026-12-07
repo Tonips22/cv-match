@@ -1,0 +1,11 @@
+# Dependencias del backend. Instalar con:  pip install -r requirements.txt
+
+fastapi            # framework web: define los endpoints de la API
+uvicorn[standard]  # servidor que ejecuta la app de FastAPI
+python-multipart   # permite a FastAPI recibir archivos (formularios multipart)
+anthropic          # SDK oficial para hablar con Claude
+python-dotenv      # carga las variables del archivo .env
+
+# Solo para tests
+pytest             # ejecuta los tests
+httpx              # lo usa el TestClient de FastAPI para simular peticiones
