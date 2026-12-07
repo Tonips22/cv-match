@@ -4,7 +4,7 @@ import { analyzeCV } from './api'
 import { LoadingState } from './components/LoadingState'
 import { ResultsView } from './components/ResultsView'
 import { UploadForm } from './components/UploadForm'
-import type { CVAnalysis } from './types'
+import type { CVAnalysis, Language } from './types'
 
 // La app siempre está en uno de estos 4 estados:
 //   idle -> loading -> success
@@ -15,6 +15,8 @@ export default function App() {
   // Datos del formulario: viven aquí para no perderlos si hay un error
   const [file, setFile] = useState<File | null>(null)
   const [offer, setOffer] = useState('')
+  // Preferencia de idioma: NO se reinicia con "Nuevo análisis"
+  const [language, setLanguage] = useState<Language>('es')
 
   const [status, setStatus] = useState<Status>('idle')
   const [analysis, setAnalysis] = useState<CVAnalysis | null>(null)
@@ -25,7 +27,7 @@ export default function App() {
     setStatus('loading')
     setError(null)
     try {
-      const result = await analyzeCV(file, offer)
+      const result = await analyzeCV(file, offer, language)
       setAnalysis(result)
       setStatus('success')
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -90,9 +92,11 @@ export default function App() {
               <UploadForm
                 file={file}
                 offer={offer}
+                language={language}
                 loading={status === 'loading'}
                 onFileChange={setFile}
                 onOfferChange={setOffer}
+                onLanguageChange={setLanguage}
                 onSubmit={handleSubmit}
               />
 

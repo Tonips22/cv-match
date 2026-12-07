@@ -27,7 +27,7 @@ class SuggestedChange(BaseModel):
         description="Texto actual del CV citado literalmente. Cadena vacía si se propone añadir algo nuevo."
     )
     proposed_text: str = Field(
-        description="Texto propuesto, listo para copiar y pegar en el CV."
+        description="Texto propuesto, en el idioma del CV, listo para copiar y pegar en el CV."
     )
     reason: str = Field(
         description="Por qué este cambio mejora el encaje con la oferta o con los filtros ATS."
@@ -36,6 +36,16 @@ class SuggestedChange(BaseModel):
 
 class CVAnalysis(BaseModel):
     """Resultado completo del análisis de un CV frente a una oferta."""
+
+    # Los idiomas van PRIMERO a propósito: Claude genera los campos en este
+    # orden, así que decide los idiomas antes de escribir el resto. Eso le
+    # ayuda a escribir las propuestas en el idioma correcto.
+    cv_language: str = Field(
+        description="Idioma principal del currículum, código ISO 639-1 en minúsculas (p. ej. 'es', 'en')."
+    )
+    offer_language: str = Field(
+        description="Idioma principal de la oferta, código ISO 639-1 en minúsculas (p. ej. 'es', 'en')."
+    )
 
     # ge = "greater or equal" (>=), le = "less or equal" (<=)
     score: int = Field(
@@ -50,7 +60,8 @@ class CVAnalysis(BaseModel):
         description="Puntos fuertes del CV para esta oferta."
     )
     missing_keywords: list[str] = Field(
-        description="Palabras clave, tecnologías o requisitos de la oferta que no aparecen en el CV."
+        description="Palabras clave, tecnologías o requisitos de la oferta que no aparecen en el CV, "
+        "escritos en el idioma del CV."
     )
     suggested_changes: list[SuggestedChange] = Field(
         description="Cambios concretos recomendados, de mayor a menor impacto."

@@ -19,7 +19,7 @@
 - [x] 3.2 Implementar el analizador real en `backend/app/analyzer.py` (PDF en base64 como bloque `document`, oferta entre `<oferta>`, `client.messages.parse` con `CVAnalysis`, `effort: medium`, fallbacks del servidor) y verificar con un test que construye la petición correcta usando un cliente simulado
 - [x] 3.3 Traducir errores del SDK y `stop_reason == "refusal"` a los mensajes y códigos HTTP del diseño; verificar con tests cada escenario de "Errores del servicio de IA" y que la respuesta no contiene la clave ni el error interno
 - [x] 3.4 Registrar solo duración y tokens consumidos (sin contenido) y verificar con un test que el CV y la oferta no aparecen en los logs
-- [ ] 3.5 Prueba real con un CV de ejemplo (1 llamada, ~0,10 $) mediante `/docs`; verificar que la respuesta es coherente, en el idioma de la oferta y sin datos inventados
+- [x] 3.5 Prueba real con un CV de ejemplo (1 llamada, ~0,10 $) mediante `/docs`; verificar que la respuesta es coherente, en el idioma de la oferta y sin datos inventados
 
 ## 4. Frontend: formulario
 
@@ -35,7 +35,7 @@
 
 ## 6. Integración y documentación
 
-- [ ] 6.1 Prueba completa en local (backend + frontend) con un CV real y una oferta en español y otra en inglés; verificar todos los escenarios de las specs a mano
+- [x] 6.1 Prueba completa en local (backend + frontend) con un CV real y una oferta en español y otra en inglés; verificar todos los escenarios de las specs a mano
 - [x] 6.2 Escribir `README.md` (qué hace, arquitectura, cómo arrancarlo en Windows, coste por análisis, capturas) y verificar siguiendo sus pasos desde cero que la app arranca
 
 ## Workflow follow-up

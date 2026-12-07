@@ -2,6 +2,7 @@ import { CheckCircle2, ListChecks, RotateCcw, SearchX, Sparkles, type LucideIcon
 import type { ReactNode } from 'react'
 import type { CVAnalysis } from '../types'
 import { ChangeCard } from './ChangeCard'
+import { LanguageNotice } from './LanguageNotice'
 import { ScoreGauge } from './ScoreGauge'
 
 interface Props {
@@ -13,6 +14,9 @@ interface Props {
 export function ResultsView({ analysis, onReset }: Props) {
   return (
     <div className="space-y-6">
+      {/* ---------- Aviso si CV y oferta están en idiomas distintos ---------- */}
+      <LanguageNotice cvLanguage={analysis.cv_language} offerLanguage={analysis.offer_language} />
+
       {/* ---------- Cabecera: puntuación y resumen ---------- */}
       <section className="flex flex-col items-center gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 md:flex-row md:items-center">
         <ScoreGauge score={analysis.score} />

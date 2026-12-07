@@ -62,8 +62,8 @@ def api_error(cls, status: int, message: str):
     return cls(message, response=response, body=None)
 
 
-def analyze_with(client):
-    return ClaudeAnalyzer(client=client, model="claude-opus-5-5").analyze(FAKE_PDF, VALID_OFFER)
+def analyze_with(client, model="claude-opus-5-5", language="es"):
+    return ClaudeAnalyzer(client=client, model=model).analyze(FAKE_PDF, VALID_OFFER, language)
 
 
 # ---------- Construcción de la petición (tarea 3.2) ----------
@@ -87,6 +87,48 @@ def test_construye_la_peticion_correcta():
     # Después la oferta, entre etiquetas <oferta>
     assert text["type"] == "text"
     assert f"<oferta>\n{VALID_OFFER}\n</oferta>" in text["text"]
+
+
+# ---------- Idioma y modelos ----------
+
+def user_text(client) -> str:
+    """Texto que acompaña al PDF en la última petición enviada."""
+    return client.kwargs["messages"][0]["content"][1]["text"]
+
+
+def test_la_peticion_incluye_el_idioma_elegido():
+    client_es, client_en = FakeClient(), FakeClient()
+    analyze_with(client_es, language="es")
+    analyze_with(client_en, language="en")
+
+    assert "en español." in user_text(client_es)
+    assert "en inglés (English)." in user_text(client_en)
+    # En ambos casos, propuestas y palabras clave en el idioma del CV
+    for client in (client_es, client_en):
+        assert "proposed_text y missing_keywords en el idioma principal de mi currículum" in user_text(client)
+
+
+def test_el_prompt_de_sistema_no_depende_del_idioma():
+    client_es, client_en = FakeClient(), FakeClient()
+    analyze_with(client_es, language="es")
+    analyze_with(client_en, language="en")
+    assert client_es.kwargs["system"] == client_en.kwargs["system"]
+
+
+@pytest.mark.parametrize("model", ["claude-opus-5-5", "claude-sonnet-5-5"])
+def test_modelos_con_respaldo_ante_rechazos(model):
+    client = FakeClient()
+    analyze_with(client, model=model)
+    assert client.kwargs["fallbacks"] == "default"
+    assert client.kwargs["betas"] == ["server-side-fallback-2026-07-01"]
+
+
+def test_haiku_no_envia_respaldo_ante_rechazos():
+    client = FakeClient()
+    result = analyze_with(client, model="claude-haiku-5-5")
+    assert result == FAKE_ANALYSIS
+    assert "fallbacks" not in client.kwargs
+    assert "betas" not in client.kwargs
 
 
 # ---------- Traducción de errores (tarea 3.3) ----------

@@ -8,7 +8,12 @@ export interface SuggestedChange {
   reason: string
 }
 
+// Idiomas en los que se puede pedir el análisis
+export type Language = 'es' | 'en'
+
 export interface CVAnalysis {
+  cv_language: string // código ISO 639-1 del CV, p. ej. "es"
+  offer_language: string // código ISO 639-1 de la oferta
   score: number // 0-100
   summary: string
   strengths: string[]

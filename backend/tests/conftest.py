@@ -17,6 +17,8 @@ FAKE_PDF = b"%PDF-1.4\n%fake pdf para tests\n"
 VALID_OFFER = "Buscamos desarrollador backend con Python, FastAPI y experiencia en AWS. " * 2
 
 FAKE_ANALYSIS = CVAnalysis(
+    cv_language="es",
+    offer_language="es",
     score=80,
     summary="Encaje alto.",
     strengths=["Python"],
@@ -36,9 +38,11 @@ FAKE_ANALYSIS = CVAnalysis(
 class FakeAnalyzer:
     def __init__(self):
         self.calls = 0
+        self.language = None  # último idioma recibido
 
-    def analyze(self, pdf_bytes: bytes, job_offer: str) -> CVAnalysis:
+    def analyze(self, pdf_bytes: bytes, job_offer: str, language: str = "es") -> CVAnalysis:
         self.calls += 1
+        self.language = language
         return FAKE_ANALYSIS
 
 

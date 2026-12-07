@@ -6,10 +6,13 @@ Cada test corresponde a un escenario de specs/cv-analysis/spec.md.
 from tests.conftest import FAKE_PDF, VALID_OFFER
 
 
-def post(client, pdf=FAKE_PDF, offer=VALID_OFFER, filename="cv.pdf"):
+def post(client, pdf=FAKE_PDF, offer=VALID_OFFER, filename="cv.pdf", language=None):
     """Atajo para enviar el formulario como lo haría el navegador."""
     files = {"cv": (filename, pdf, "application/pdf")} if pdf is not None else None
-    return client.post("/api/analyze", files=files, data={"job_offer": offer})
+    data = {"job_offer": offer}
+    if language is not None:
+        data["language"] = language
+    return client.post("/api/analyze", files=files, data=data)
 
 
 def test_health(client):
@@ -25,7 +28,8 @@ def test_peticion_valida_devuelve_analisis_completo(client, fake_analyzer):
 
     assert response.status_code == 200
     body = response.json()
-    for campo in ["score", "summary", "strengths", "missing_keywords", "suggested_changes", "ats_tips"]:
+    for campo in ["cv_language", "offer_language", "score", "summary", "strengths",
+                  "missing_keywords", "suggested_changes", "ats_tips"]:
         assert campo in body
     assert 0 <= body["score"] <= 100
     cambio = body["suggested_changes"][0]
@@ -84,3 +88,22 @@ def test_oferta_demasiado_larga(client, fake_analyzer):
 def test_oferta_en_el_limite_se_acepta(client, fake_analyzer):
     assert post(client, offer="a" * 50).status_code == 200
     assert post(client, offer="a" * 15_000).status_code == 200
+
+
+# --- Requisito: Selección del idioma del análisis ---
+
+def test_idioma_no_indicado_usa_espanol(client, fake_analyzer):
+    assert post(client).status_code == 200
+    assert fake_analyzer.language == "es"
+
+
+def test_idioma_ingles_llega_al_analizador(client, fake_analyzer):
+    assert post(client, language="en").status_code == 200
+    assert fake_analyzer.language == "en"
+
+
+def test_idioma_no_admitido(client, fake_analyzer):
+    response = post(client, language="fr")
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Idioma no disponible. Elige español (es) o inglés (en)."
+    assert fake_analyzer.calls == 0

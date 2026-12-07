@@ -30,6 +30,9 @@ DEFAULT_MODEL = "claude-opus-5-5"
 # Beta del "respaldo del servidor": si los filtros de seguridad rechazan por
 # error un CV normal, la API reintenta automáticamente con otro modelo.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Solo estos modelos admiten ese respaldo. Con otros (p. ej. Haiku 5.5) la
+# petición fallaría si lo enviamos, así que no se incluye.
+MODELS_WITH_FALLBACK = {"claude-opus-5-5", "claude-sonnet-5-5"}
 
 # --- Mensajes para el usuario (los de la spec) ---
 MSG_BUDGET = "El servicio no está disponible temporalmente por límite de uso. Inténtalo más tarde."
@@ -47,7 +50,7 @@ class ClaudeAnalyzer:
         self.client = client or anthropic.Anthropic()
         self.model = model or os.getenv("CLAUDE_MODEL", DEFAULT_MODEL)
 
-    def analyze(self, pdf_bytes: bytes, job_offer: str) -> CVAnalysis:
+    def analyze(self, pdf_bytes: bytes, job_offer: str, language: str = "es") -> CVAnalysis:
         pdf_base64 = base64.standard_b64encode(pdf_bytes).decode("utf-8")
 
         messages = [
@@ -63,11 +66,16 @@ class ClaudeAnalyzer:
                             "data": pdf_base64,
                         },
                     },
-                    # 2) Después, la oferta entre etiquetas <oferta>
-                    {"type": "text", "text": build_user_text(job_offer)},
+                    # 2) Después, la oferta entre etiquetas <oferta> y el idioma elegido
+                    {"type": "text", "text": build_user_text(job_offer, language)},
                 ],
             }
         ]
+
+        # Parámetros opcionales según el modelo
+        extra = {}
+        if self.model in MODELS_WITH_FALLBACK:
+            extra = {"betas": [FALLBACK_BETA], "fallbacks": "default"}
 
         start = time.perf_counter()
         try:
@@ -80,8 +88,7 @@ class ClaudeAnalyzer:
                 output_format=CVAnalysis,
                 # "effort" controla cuánto "piensa" el modelo (y cuánto cuesta)
                 output_config={"effort": "medium"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
+                **extra,  # "desempaqueta" el diccionario como argumentos con nombre
             )
         except anthropic.AnthropicError as error:
             # Cualquier error del SDK: de la API, de red o de configuración (sin clave)

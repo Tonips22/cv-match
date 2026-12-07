@@ -9,6 +9,8 @@ from app.schemas import CVAnalysis
 def ejemplo_valido() -> dict:
     """Un análisis de ejemplo con todos los campos correctos."""
     return {
+        "cv_language": "es",
+        "offer_language": "en",
         "score": 72,
         "summary": "Buen encaje técnico; falta experiencia en la nube.",
         "strengths": ["5 años con Python"],

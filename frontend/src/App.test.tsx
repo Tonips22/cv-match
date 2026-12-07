@@ -15,8 +15,50 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   return screen.getByRole('button', { name: /Analizar mi CV/ })
 }
 
+const english = () => screen.getByRole('radio', { name: 'English' })
+
 describe('App', () => {
   afterEach(() => vi.restoreAllMocks())
+
+  it('envía el idioma elegido con la petición', async () => {
+    const user = userEvent.setup()
+    const spy = vi.spyOn(api, 'analyzeCV').mockReturnValue(new Promise(() => {}))
+    render(<App />)
+
+    const button = await fillForm(user)
+    await user.click(english())
+    await user.click(button)
+
+    expect(spy).toHaveBeenCalledWith(expect.any(File), OFFER, 'en')
+  })
+
+  it('tras un error el selector sigue en "English"', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(api, 'analyzeCV').mockRejectedValue(new Error('Fallo'))
+    render(<App />)
+
+    const button = await fillForm(user)
+    await user.click(english())
+    await user.click(button)
+
+    await screen.findByRole('alert')
+    expect(english()).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('"Nuevo análisis" vacía el formulario pero conserva el idioma elegido', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(api, 'analyzeCV').mockResolvedValue(ANALYSIS)
+    window.scrollTo = vi.fn()
+    render(<App />)
+
+    const button = await fillForm(user)
+    await user.click(english())
+    await user.click(button)
+    await user.click(await screen.findByRole('button', { name: /Nuevo análisis/ }))
+
+    expect(screen.getByLabelText('2. La oferta de trabajo')).toHaveValue('')
+    expect(english()).toHaveAttribute('aria-checked', 'true')
+  })
 
   it('durante el análisis muestra el progreso y desactiva el botón', async () => {
     const user = userEvent.setup()

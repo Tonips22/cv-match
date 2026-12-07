@@ -20,13 +20,14 @@ describe('analyzeCV', () => {
     const analysis = { score: 80 }
     const fetchMock = mockFetch({ ok: true, json: async () => analysis })
 
-    await expect(analyzeCV(pdf, 'oferta')).resolves.toEqual(analysis)
+    await expect(analyzeCV(pdf, 'oferta', 'en')).resolves.toEqual(analysis)
 
     const [url, options] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/analyze')
     const body = options.body as FormData
     expect(body.get('cv')).toBeInstanceOf(File)
     expect(body.get('job_offer')).toBe('oferta')
+    expect(body.get('language')).toBe('en')
   })
 
   it('un error 503 lanza el mensaje que envía el backend', async () => {

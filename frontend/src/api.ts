@@ -1,4 +1,4 @@
-import type { CVAnalysis } from './types'
+import type { CVAnalysis, Language } from './types'
 
 const GENERIC_ERROR = 'No se ha podido conectar con el servidor. Inténtalo de nuevo.'
 
@@ -6,11 +6,12 @@ const GENERIC_ERROR = 'No se ha podido conectar con el servidor. Inténtalo de n
  * Envía el CV y la oferta al backend y devuelve el análisis.
  * Si algo falla, lanza un Error cuyo mensaje se puede mostrar tal cual al usuario.
  */
-export async function analyzeCV(cv: File, jobOffer: string): Promise<CVAnalysis> {
+export async function analyzeCV(cv: File, jobOffer: string, language: Language = 'es'): Promise<CVAnalysis> {
   // FormData = el formato que usa un <form> para enviar archivos
   const form = new FormData()
   form.append('cv', cv)
   form.append('job_offer', jobOffer)
+  form.append('language', language)
 
   let response: Response
   try {

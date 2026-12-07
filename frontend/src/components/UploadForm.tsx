@@ -1,14 +1,17 @@
 import { FileText, Sparkles, UploadCloud, X } from 'lucide-react'
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { MAX_OFFER_CHARS } from '../types'
+import { MAX_OFFER_CHARS, type Language } from '../types'
 import { formatSize, missingRequirement, validateFile } from '../validation'
+import { LanguageSelector } from './LanguageSelector'
 
 interface Props {
   file: File | null
   offer: string
+  language: Language
   loading: boolean
   onFileChange: (file: File | null) => void
   onOfferChange: (offer: string) => void
+  onLanguageChange: (language: Language) => void
   onSubmit: () => void
 }
 
@@ -16,7 +19,16 @@ interface Props {
  * Formulario: zona para el PDF (arrastrar o seleccionar) + texto de la oferta.
  * Los datos (file, offer) viven en App.tsx; así no se pierden si hay un error.
  */
-export function UploadForm({ file, offer, loading, onFileChange, onOfferChange, onSubmit }: Props) {
+export function UploadForm({
+  file,
+  offer,
+  language,
+  loading,
+  onFileChange,
+  onOfferChange,
+  onLanguageChange,
+  onSubmit,
+}: Props) {
   const [fileError, setFileError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -134,8 +146,9 @@ export function UploadForm({ file, offer, loading, onFileChange, onOfferChange, 
         </p>
       </section>
 
-      {/* ---------- Botón ---------- */}
-      <div className="flex flex-col items-center gap-2 lg:col-span-2">
+      {/* ---------- Idioma y botón ---------- */}
+      <div className="flex flex-col items-center gap-4 lg:col-span-2">
+        <LanguageSelector value={language} onChange={onLanguageChange} disabled={loading} />
         <button
           type="submit"
           disabled={!canSubmit}

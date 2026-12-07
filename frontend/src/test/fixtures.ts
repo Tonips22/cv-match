@@ -2,6 +2,8 @@ import type { CVAnalysis } from '../types'
 
 // Análisis de ejemplo para los tests
 export const ANALYSIS: CVAnalysis = {
+  cv_language: 'es',
+  offer_language: 'es',
   score: 68,
   summary: 'Buen encaje técnico, pero el CV no menciona la nube.',
   strengths: ['5 años con Python', 'Experiencia con APIs REST'],
