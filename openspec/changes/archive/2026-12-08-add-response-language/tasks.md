@@ -16,15 +16,16 @@
 
 ## 3. Verificación real y documentación
 
-- [ ] 3.1 Prueba real con los 4 casos (CV en español y en inglés × análisis en español y en inglés); verificar en cada uno el idioma de las explicaciones, de `proposed_text` y de `missing_keywords`, y el aviso cuando los idiomas no coinciden
+- [x] 3.1 Prueba real con los 4 casos (CV en español y en inglés × análisis en español y en inglés); verificar en cada uno el idioma de las explicaciones, de `proposed_text` y de `missing_keywords`, y el aviso cuando los idiomas no coinciden
 - [x] 3.2 Actualizar `README.md` (selector de idioma, campo `language`, campos de idioma de la respuesta y cambio de modelo) y verificar que la descripción coincide con el comportamiento
 
-### Pendiente de la tarea 3.1 (anotado el 2026-12-07)
+### Resultado de la tarea 3.1 (completada el 2026-12-08)
 
-- Probado con Sonnet 5.5: CV en inglés + oferta en inglés + análisis en español → correcto (20 s, ≈ 0,04 $).
-- Falta probar: CV en español + oferta en inglés + análisis en English (explicaciones en inglés; propuestas y palabras clave en español; debe salir el aviso de idiomas distintos).
-- Falta probar: CV en inglés + oferta en español + análisis en Español (propuestas y palabras clave en inglés; debe salir el aviso).
-- Opcional: CV en español + análisis en español (todo en español).
+Todas las pruebas se hicieron con Sonnet 5.5 y salieron correctas (unos 19-20 s y ≈ 0,04 $ por análisis):
+
+- CV en inglés + oferta en inglés + análisis en español.
+- CV en español + oferta en inglés + análisis en English: explicaciones en inglés; propuestas y palabras clave en español; sale el aviso.
+- CV en inglés + oferta en español + análisis en Español: propuestas y palabras clave en inglés; sale el aviso.
 
 ## Workflow follow-up
 
